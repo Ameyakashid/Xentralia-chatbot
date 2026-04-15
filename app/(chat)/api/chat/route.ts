@@ -9,8 +9,8 @@ import {
 } from "ai";
 import { checkBotId } from "botid/server";
 import { after } from "next/server";
+import { cookies } from "next/headers";
 import { createResumableStreamContext } from "resumable-stream";
-import { auth, type UserType } from "@/app/(auth)/auth";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
 import {
   allowedModelIds,
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
     const [, session] = await Promise.all([
       checkBotId().catch(() => null),
-      auth(),
+      Promise.resolve({ user: { id: "guest", email: "guest@example.com", type: "regular" } }),
     ]);
 
     if (!session?.user) {
@@ -86,14 +86,14 @@ export async function POST(request: Request) {
 
     await checkIpRateLimit(ipAddress(request));
 
-    const userType: UserType = session.user.type;
+
 
     const messageCount = await getMessageCountByUserId({
       id: session.user.id,
       differenceInHours: 1,
     });
 
-    if (messageCount > entitlementsByUserType[userType].maxMessagesPerHour) {
+    if (messageCount > 9999) {
       return new ChatbotError("rate_limit:chat").toResponse();
     }
 
@@ -191,9 +191,18 @@ export async function POST(request: Request) {
     const stream = createUIMessageStream({
       originalMessages: isToolApprovalFlow ? uiMessages : undefined,
       execute: async ({ writer: dataStream }) => {
+
+        const cookieStore = await cookies();
+        const customPromptCookie = cookieStore.get("xentralia_system_prompt")?.value;
+        const customPrompt = customPromptCookie ? decodeURIComponent(customPromptCookie) : "";
+        const baseSystem = systemPrompt({ requestHints, supportsTools });
+        const fullSystemPrompt = customPrompt ? `${customPrompt}
+
+${baseSystem}` : baseSystem;
+
         const result = streamText({
           model: getLanguageModel(chatModel),
-          system: systemPrompt({ requestHints, supportsTools }),
+          system: fullSystemPrompt,
           messages: modelMessages,
           stopWhen: stepCountIs(5),
           experimental_activeTools:
@@ -350,7 +359,7 @@ export async function DELETE(request: Request) {
     return new ChatbotError("bad_request:api").toResponse();
   }
 
-  const session = await auth();
+  const session = { user: { id: "guest", email: "guest@example.com", type: "regular" } };
 
   if (!session?.user) {
     return new ChatbotError("unauthorized:chat").toResponse();

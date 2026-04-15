@@ -1,0 +1,38 @@
+
+> chatbot@3.1.0 dev /app
+> next dev --turbo
+
+▲ Next.js 16.2.0 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+✓ Ready in 576ms
+- Cache Components enabled
+- Experiments (use with caution):
+  ✓ appNewScrollHandler
+  ✓ cachedNavigations
+  ✓ inlineCss
+  ✓ prefetchInlining
+
+ │ GET https://ai-gateway.verce../v1/models/deepseek/deep.. 200 in 42ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/mistral/codes.. 200 in 43ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/mistral/mistr.. 200 in 43ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/moonshotai/ki.. 200 in 44ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/openai/gpt-os.. 200 in 46ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/xai/grok-4.1-.. 200 in 45ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/openai/gpt-os.. 200 in 48ms (cache hit)
+ │ GET https://ai-gateway.verce../v1/models/moonshotai/ki.. 200 in 50ms (cache hit)
+⨯ Error: An error occurred while executing a database query.
+    at getChatsByUserId (lib/db/queries.ts:220:11)
+    at async GET (app/(chat)/api/history/route.ts:28:17)
+  218 |     };
+  219 |   } catch (_error) {
+> 220 |     throw new ChatbotError(
+      |           ^
+  221 |       "bad_request:database",
+  222 |       "Failed to get chats by user id"
+  223 |     ); {
+  type: 'bad_request',
+  surface: 'database',
+  statusCode: 400,
+  [cause]: 'Failed to get chats by user id'
+}

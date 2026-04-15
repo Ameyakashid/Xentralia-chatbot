@@ -1,5 +1,5 @@
 import { tool, type UIMessageStreamWriter } from "ai";
-import type { Session } from "next-auth";
+type Session = { user: { id: string, email: string, type: string } };
 import { z } from "zod";
 import {
   artifactKinds,
